@@ -133,6 +133,16 @@ def install(app,db,get_user,require_user,admin_key):
  def columns(q:str='',category:str='',page:int=1,limit:int=12):
   page=max(1,min(page,9999));limit=max(1,min(limit,100))
   items=[a for a in ARTICLES if (not q or q.casefold() in (a['title']+a['body']).casefold()) and (not category or a['category']==category)]
+  # Show one article per topic before repeating a topic in the unfiltered journal.
+  if not q and not category:
+   category_order={name:i for i,name in enumerate(dict.fromkeys(a['category'] for a in ARTICLES))}
+   positions={}
+   counts={}
+   for article in ARTICLES:
+    name=article['category']
+    positions[article['id']]=(counts.get(name,0),category_order[name])
+    counts[name]=counts.get(name,0)+1
+   items.sort(key=lambda article:positions[article['id']])
   skip=(page-1)*limit
   short=[{k:a[k] for k in ('id','slug','title','category','angle','description','law_name','law_article','law_url','image','image_alt','date','status','legal_review')} for a in items[skip:skip+limit]]
   return {'total':len(items),'items':short,'page':page,'categories':sorted({a['category'] for a in ARTICLES})}
