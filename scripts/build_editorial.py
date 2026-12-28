@@ -3,7 +3,6 @@ Original text excerpts were checked against national law portal on 2026-10-29.
 """
 from pathlib import Path
 import json, html, re, csv
-from PIL import Image, ImageEnhance
 ROOT=Path(__file__).resolve().parents[1]
 # Keep source link to exact law portal clause, not anonymous search landing page.
 LAWS={
@@ -45,20 +44,7 @@ ANGLES=[
  ('다음 단계 준비 체크리스트','현재 절차가 끝났을 때 어떤 서류를 다음 단계로 넘길지','담당기관 확인·업데이트 날짜·문의 채널을 기록했는지'),
 ]
 
-assets=ROOT/'static'/'assets'
-sources=[assets/'reland-city.webp',assets/'legal-office-source.webp']
-for i in range(12):
- src=sources[i%2]
- if not src.exists():continue
- im=Image.open(src).convert('RGB');w,h=im.size
- # avoid creating apparently official evidence: these are illustrative crops of original AI images
- target=1.55;cropw=int(h*target)
- if cropw<=w:
-  start=int(max(0,w-cropw)*(i%6)/5);im=im.crop((start,0,start+cropw,h))
- else:
-  croph=int(w/target);start=int(max(0,h-croph)*(i%6)/5);im=im.crop((0,start,w,start+croph))
- im.thumbnail((1050,680));im=ImageEnhance.Contrast(im).enhance(1.0+(i%4)*.045)
- im.save(assets/f'legal-topic-{i+1:02d}.webp','WEBP',quality=78)
+# Topic illustrations are maintained in static/assets/journal-v2/.
 
 articles=[]
 for i,(topic,key,opening,docs) in enumerate(TOPICS):
@@ -74,7 +60,7 @@ for i,(topic,key,opening,docs) in enumerate(TOPICS):
   article=dict(id=num,slug=f'column-{num:03d}',title=title,category=topic,angle=angle,description=lead,
    body='\n\n'.join([lead,para1,para2,para3,para4]),
    law_name=law['name'],law_article=law['article'],law_heading=law['heading'],law_excerpt=law['excerpt'],law_url=law['url'],
-   image=f'/static/assets/legal-topic-{i+1:02d}.webp',image_alt=f'{topic} 주제 AI 생성 콘셉트 이미지 — 실제 사업장 사진 아님',
+   image=f'/static/assets/journal-v2/topic-{i+1:02d}.jpg',image_alt=f'{topic} 관련 AI 생성 설명 이미지 · 실제 사업장 사진 아님',
    status='editorial_review',author='RE:LAND 법률 저널 편집부 (편집 초안)',date='2026-10-29',
    legal_review='미완료 — 실제 전문자격자 감수 전',source_review='확인 조문 발췌·링크 2026-10-29, 개별 사례는 미검토',
    keywords=[topic,angle,'재개발','도시정비법'])
